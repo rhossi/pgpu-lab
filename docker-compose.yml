@@ -1,0 +1,24 @@
+services:
+  pgpu:
+    build: ./pgpu
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-benchmark}
+      PGDATA: /var/lib/postgresql/data
+      PG_MAJOR: "17"
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgpu_data:/var/lib/postgresql/data
+      - ./datasets:/datasets:ro
+      - ./benchmarks:/benchmarks:ro
+    shm_size: 4g
+
+volumes:
+  pgpu_data:
